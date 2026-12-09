@@ -1,0 +1,33 @@
+# Multusが各Podにmacvlanのnet1を追加する。独自のL2通信なのでIPは不要。
+# masterはホスト側のインターフェース名。
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: sender-net
+  namespace: ping-pong
+spec:
+  config: |
+    {
+      "cniVersion": "0.3.1",
+      "name": "sender-net",
+      "plugins": [
+        {"type": "macvlan", "master": "eth0", "mode": "bridge", "ipam": {}},
+        {"type": "tuning", "mac": "02:00:00:21:00:00"}
+      ]
+    }
+---
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: receiver-net
+  namespace: ping-pong
+spec:
+  config: |
+    {
+      "cniVersion": "0.3.1",
+      "name": "receiver-net",
+      "plugins": [
+        {"type": "macvlan", "master": "eth0", "mode": "bridge", "ipam": {}},
+        {"type": "tuning", "mac": "02:00:00:22:00:00"}
+      ]
+    }

@@ -1,0 +1,48 @@
+# 同じ2 PodでCalico eth0とmacvlan net1を比較する。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: udp-sender
+  namespace: ping-pong
+  annotations:
+    k8s.v1.cni.cncf.io/networks: '[{"name": "udp-sender-net", "interface": "net1"}]'
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kobaslaptop
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+  - name: udp-sender
+    image: ping-pong-app:learning-v1
+    imagePullPolicy: Never
+    command:
+    - sleep
+    - infinity
+    securityContext:
+      capabilities:
+        add:
+        - NET_RAW
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: udp-receiver
+  namespace: ping-pong
+  annotations:
+    k8s.v1.cni.cncf.io/networks: '[{"name": "udp-receiver-net", "interface": "net1"}]'
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kobaslaptop
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+  - name: udp-receiver
+    image: ping-pong-app:learning-v1
+    imagePullPolicy: Never
+    command:
+    - sleep
+    - infinity
+    securityContext:
+      capabilities:
+        add:
+        - NET_RAW

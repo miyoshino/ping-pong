@@ -1,0 +1,8 @@
+# 手動確認用。シェル、インターフェース表示、パケット観測を使えるようにする。
+FROM ubuntu:22.04
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends iproute2 tcpdump iputils-ping \
+    && rm -rf /var/lib/apt/lists/*
+COPY sender-static /sender
+COPY receiver-static /receiver
+CMD ["/bin/bash"]

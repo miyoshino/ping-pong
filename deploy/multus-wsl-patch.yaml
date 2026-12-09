@@ -1,0 +1,11 @@
+# WSLの / がshared mountでなくても、CNIバイナリのcpだけなら実行できる。
+# このinitContainerはマウントを作らないので、双方向のmount propagationは不要。
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: install-multus-binary
+          volumeMounts:
+            - name: cnibin
+              mountPath: /host/opt/cni/bin
+              mountPropagation: None

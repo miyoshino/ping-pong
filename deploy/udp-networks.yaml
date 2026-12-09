@@ -1,0 +1,63 @@
+# UDP比較用。固定IPはこの同一ノード上の2 Podだけに割り当てる。
+# net1にデフォルト経路は追加しない。Calicoのeth0もそのまま使う。
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: udp-sender-net
+  namespace: ping-pong
+spec:
+  config: |-
+    {
+      "cniVersion": "0.3.1",
+      "name": "udp-sender-net",
+      "plugins": [
+        {
+          "type": "macvlan",
+          "master": "eth0",
+          "mode": "bridge",
+          "ipam": {
+            "type": "static",
+            "addresses": [
+              {
+                "address": "192.0.2.1/30"
+              }
+            ]
+          }
+        },
+        {
+          "type": "tuning",
+          "mac": "02:00:00:31:00:00"
+        }
+      ]
+    }
+---
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: udp-receiver-net
+  namespace: ping-pong
+spec:
+  config: |-
+    {
+      "cniVersion": "0.3.1",
+      "name": "udp-receiver-net",
+      "plugins": [
+        {
+          "type": "macvlan",
+          "master": "eth0",
+          "mode": "bridge",
+          "ipam": {
+            "type": "static",
+            "addresses": [
+              {
+                "address": "192.0.2.2/30"
+              }
+            ]
+          }
+        },
+        {
+          "type": "tuning",
+          "mac": "02:00:00:32:00:00"
+        }
+      ]
+    }

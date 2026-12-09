@@ -1,0 +1,43 @@
+# この環境では同じノードのmacvlan同士で通信する。
+# 待機状態で起動し、kubectl execで手動実行する。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sender
+  namespace: ping-pong
+  annotations:
+    k8s.v1.cni.cncf.io/networks: '[{"name":"sender-net","interface":"net1"}]'
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kobaslaptop
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+    - name: sender
+      image: ping-pong-app:learning-v1
+      imagePullPolicy: Never
+      command: ["sleep", "infinity"]
+      securityContext:
+        capabilities:
+          add: [NET_RAW]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: receiver
+  namespace: ping-pong
+  annotations:
+    k8s.v1.cni.cncf.io/networks: '[{"name":"receiver-net","interface":"net1"}]'
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: kobaslaptop
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+    - name: receiver
+      image: ping-pong-app:learning-v1
+      imagePullPolicy: Never
+      command: ["sleep", "infinity"]
+      securityContext:
+        capabilities:
+          add: [NET_RAW]

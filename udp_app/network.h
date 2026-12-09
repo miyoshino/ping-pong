@@ -1,0 +1,7 @@
+#ifndef UDP_NETWORK_H
+#define UDP_NETWORK_H
+
+#define RECEIVER_PORT 8080
+#define MAX_MESSAGE_BYTES 512
+
+#endif
